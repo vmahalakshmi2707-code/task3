@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ZESTO — Food Delivery App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Satoshi:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#E8210A;
+  --red-dark:#C41A07;
+  --red-light:#FF4D35;
+  --red-glow:rgba(232,33,10,0.18);
+  --cream:#FFF8F0;
+  --cream2:#FFF0E0;
+  --warm:#F5E6D0;
+  --text:#1A0A00;
+  --text2:#5C3D2A;
+  --muted:#A07860;
+  --border:#EDD9C5;
+  --white:#FFFFFF;
+  --green:#1B9E6E;
+  --gold:#F5A623;
+  --surface:#FFFCF8;
+  --card:#FFFFFF;
+}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Satoshi','Helvetica Neue',sans-serif;
+  background:linear-gradient(145deg,#2A0800 0%,#1A0500 50%,#0D0200 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:20px;
+  gap:0;
+}
+::-webkit-scrollbar{width:0;height:0}
+
+/* ─── OUTER STAGE ─── */
+.stage{
+  display:flex;flex-direction:column;align-items:center;gap:20px;
+}
+.stage-label{
+  font-family:'DM Mono',monospace;
+  font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:rgba(255,255,255,0.3);
+}
+
+/* ─── PHONE SHELL ─── */
+.phone{
+  width:390px;height:844px;
+  background:var(--cream);
+  border-radius:52px;
+  overflow:hidden;
+  position:relative;
+  box-shadow:
+    0 60px 140px rgba(0,0,0,0.9),
+    0 0 0 1.5px rgba(255,255,255,0.1),
+    inset 0 0 0 1px rgba(255,180,140,0.15);
+  display:flex;flex-direction:column;
+  flex-shrink:0;
+}
+
+/* ─── STATUS BAR ─── */
+.sbar{
+  padding:15px 30px 0;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-shrink:0;position:relative;z-index:10;
+}
+.sbar-time{font-size:13px;font-weight:700;color:inherit}
+.sbar-icons{display:flex;gap:5px;align-items:center;font-size:11px}
+
+/* ─── SCREENS ─── */
+.screen{
+  flex:1;display:flex;flex-direction:column;
+  overflow:hidden;
+  position:absolute;inset:0;
+  opacity:0;pointer-events:none;
+  transition:opacity .35s ease, transform .35s ease;
+  transform:translateX(30px);
+}
+.screen.active{
+  opacity:1;pointer-events:all;
+  transform:translateX(0);
+  position:relative;
+}
+.screen-scroll{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+}
+
+/* ════════════════════════════════════════
+   SCREEN 1 — LOGIN / SIGNUP
+════════════════════════════════════════ */
+.login-screen{background:var(--cream)}
+.login-hero{
+  height:300px;
+  background:linear-gradient(170deg,#E8210A 0%,#C41A07 55%,#8A0F04 100%);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  justify-content:flex-end;
+  padding:0 28px 32px;
+  flex-shrink:0;
+}
+.login-hero-art{
+  position:absolute;
+  inset:0;overflow:hidden;
+}
+.hero-circle{
+  position:absolute;border-radius:50%;
+  background:rgba(255,255,255,0.05);
+}
+.hc1{width:260px;height:260px;top:-80px;right:-60px}
+.hc2{width:180px;height:180px;top:40px;right:80px;background:rgba(255,255,255,0.04)}
+.hc3{width:120px;height:120px;bottom:20px;left:-30px;background:rgba(255,255,255,0.06)}
+.hero-food-emoji{
+  position:absolute;font-size:3.5rem;
+  animation:float 3s ease-in-out infinite;
+  filter:drop-shadow(0 8px 20px rgba(0,0,0,0.3));
+}
+.fe1{top:30px;left:30px;animation-delay:0s}
+.fe2{top:50px;right:40px;animation-delay:.8s;font-size:3rem}
+.fe3{top:120px;left:140px;animation-delay:1.4s;font-size:2.5rem}
+@keyframes float{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-10px) rotate(5deg)}
+}
+
+.login-brand{position:relative;z-index:1}
+.login-logo{
+  font-family:'Fraunces',serif;
+  font-size:3rem;font-weight:900;letter-spacing:-1px;
+  color:#fff;line-height:1;
+}
+.login-tagline{
+  font-size:0.88rem;color:rgba(255,255,255,0.7);
+  margin-top:6px;font-weight:400;
+}
+
+.login-body{
+  padding:28px 26px;
+  background:var(--cream);
+  flex:1;display:flex;flex-direction:column;gap:16px;
+}
+.login-title{
+  font-family:'Fraunces',serif;
+  font-size:1.5rem;font-weight:700;
+  color:var(--text);letter-spacing:-0.3px;
+}
+
+/* Tabs */
+.auth-tabs{
+  display:flex;background:var(--warm);
+  border-radius:14px;padding:4px;gap:4px;
+}
+.auth-tab{
+  flex:1;padding:9px;text-align:center;
+  font-size:0.82rem;font-weight:600;
+  border-radius:10px;cursor:pointer;
+  transition:all .2s;color:var(--muted);
+}
+.auth-tab.active{
+  background:var(--white);color:var(--red);
+  box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+/* Input */
+.input-wrap{position:relative}
+.input-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  font-size:16px;color:var(--muted);
+}
+.zesto-input{
+  width:100%;background:var(--white);
+  border:1.5px solid var(--border);border-radius:14px;
+  padding:14px 14px 14px 44px;
+  font-size:0.9rem;color:var(--text);
+  font-family:'Satoshi',sans-serif;
+  transition:border-color .2s;outline:none;
+}
+.zesto-input:focus{border-color:var(--red)}
+.zesto-input::placeholder{color:var(--muted);font-size:0.85rem}
+
+/* Phone input special */
+.phone-prefix{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  font-size:0.85rem;font-weight:600;color:var(--text2);
+  display:flex;align-items:center;gap:4px;
+}
+.phone-input{padding-left:68px!important}
+
+.btn-red{
+  width:100%;background:var(--red);
+  border:none;border-radius:16px;
+  padding:16px;
+  font-family:'Satoshi',sans-serif;
+  font-size:0.95rem;font-weight:700;
+  color:#fff;cursor:pointer;
+  letter-spacing:0.02em;
+  transition:background .2s,transform .15s,box-shadow .2s;
+  box-shadow:0 6px 24px rgba(232,33,10,0.35);
+  position:relative;overflow:hidden;
+}
+.btn-red::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(255,255,255,0.12),transparent);
+  border-radius:16px;
+}
+.btn-red:hover{background:var(--red-dark);transform:translateY(-1px);box-shadow:0 10px 30px rgba(232,33,10,0.4)}
+.btn-red:active{transform:translateY(0)}
+
+.divider-row{display:flex;align-items:center;gap:12px}
+.divider-line{flex:1;height:1px;background:var(--border)}
+.divider-txt{font-size:0.75rem;color:var(--muted)}
+
+.social-row{display:flex;gap:10px}
+.social-btn{
+  flex:1;background:var(--white);
+  border:1.5px solid var(--border);border-radius:14px;
+  padding:13px;display:flex;align-items:center;
+  justify-content:center;gap:8px;
+  font-size:0.82rem;font-weight:600;color:var(--text2);
+  cursor:pointer;transition:border-color .2s,background .2s;
+  font-family:'Satoshi',sans-serif;
+}
+.social-btn:hover{border-color:var(--red);background:rgba(232,33,10,0.02)}
+.s-icon{font-size:1.1rem}
+
+.login-footer{
+  text-align:center;font-size:0.78rem;color:var(--muted);
+}
+.login-footer span{color:var(--red);font-weight:600;cursor:pointer}
+
+/* ════════════════════════════════════════
+   SCREEN 2 — RESTAURANT LISTING
+════════════════════════════════════════ */
+.listing-screen{background:var(--cream)}
+.listing-header{
+  background:var(--red);
+  padding:0 20px 18px;
+  flex-shrink:0;
+}
+.listing-header .sbar{color:#fff;padding-bottom:10px}
+.loc-row{
+  display:flex;align-items:flex-start;gap:6px;margin-bottom:14px;
+}
+.loc-pin{font-size:1.1rem}
+.loc-text{flex:1}
+.loc-main{
+  font-family:'Fraunces',serif;
+  font-size:1.05rem;font-weight:700;color:#fff;
+  display:flex;align-items:center;gap:4px;
+}
+.loc-chevron{font-size:0.75rem;opacity:.7}
+.loc-sub{font-size:0.72rem;color:rgba(255,255,255,0.65);margin-top:1px}
+
+/* Search bar on header */
+.search-bar{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,0.95);
+  border-radius:14px;padding:11px 16px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.15);
+}
+.search-icon{font-size:1rem;color:var(--muted)}
+.search-placeholder{font-size:0.88rem;color:var(--muted);flex:1}
+.search-filter{
+  background:var(--red);color:#fff;
+  border-radius:8px;padding:5px 10px;
+  font-size:0.72rem;font-weight:600;
+  letter-spacing:.04em;
+}
+
+/* Category chips */
+.cats-row{
+  display:flex;gap:8px;padding:14px 18px 4px;
+  overflow-x:auto;flex-shrink:0;
+}
+.cat-chip{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  flex-shrink:0;cursor:pointer;
+}
+.cat-icon-wrap{
+  width:50px;height:50px;border-radius:50%;
+  background:var(--white);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;
+  transition:all .2s;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.cat-chip.active .cat-icon-wrap{
+  background:var(--red);border-color:var(--red);
+  box-shadow:0 4px 14px rgba(232,33,10,0.3);
+}
+.cat-name{font-size:0.68rem;color:var(--text2);font-weight:500}
+.cat-chip.active .cat-name{color:var(--red);font-weight:700}
+
+/* Section header */
+.section-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 18px 8px;
+}
+.section-title{
+  font-family:'Fraunces',serif;
+  font-size:1.05rem;font-weight:700;color:var(--text);
+}
+.see-all{font-size:0.78rem;color:var(--red);font-weight:600;cursor:pointer}
+
+/* Featured banner card */
+.featured-scroll{
+  display:flex;gap:14px;
+  padding:4px 18px 16px;overflow-x:auto;flex-shrink:0;
+}
+.featured-card{
+  width:220px;height:130px;border-radius:16px;
+  overflow:hidden;position:relative;flex-shrink:0;
+  cursor:pointer;
+}
+.featured-card img{width:100%;height:100%;object-fit:cover}
+.featured-card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,0.7) 0%,transparent 55%);
+}
+.featured-card-info{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:10px 12px;
+}
+.fc-name{font-size:0.78rem;font-weight:700;color:#fff}
+.fc-tag{
+  display:inline-block;
+  background:var(--red);color:#fff;
+  font-size:0.6rem;font-weight:700;
+  padding:2px 8px;border-radius:100px;
+  margin-top:3px;letter-spacing:.04em;
+}
+
+/* Restaurant cards */
+.rest-list{padding:0 18px 100px;display:flex;flex-direction:column;gap:16px}
+.rest-card{
+  background:var(--card);
+  border-radius:18px;overflow:hidden;
+  box-shadow:0 3px 16px rgba(0,0,0,0.07);
+  cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+  border:1px solid var(--border);
+}
+.rest-card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,0.12)}
+.rest-card-img{
+  width:100%;height:160px;object-fit:cover;display:block;
+  position:relative;
+}
+.rest-card-img-wrap{position:relative}
+.rest-offer-badge{
+  position:absolute;top:12px;left:12px;
+  background:linear-gradient(135deg,#1B9E6E,#14875C);
+  color:#fff;font-size:0.68rem;font-weight:700;
+  padding:4px 10px;border-radius:8px;
+  letter-spacing:.04em;
+  box-shadow:0 3px 10px rgba(27,158,110,0.4);
+}
+.rest-promo-badge{
+  position:absolute;top:12px;right:12px;
+  background:var(--red);color:#fff;
+  font-size:0.65rem;font-weight:700;
+  padding:4px 10px;border-radius:8px;
+  letter-spacing:.04em;
+}
+.rest-card-body{padding:14px 16px}
+.rest-name{
+  font-family:'Fraunces',serif;
+  font-size:1rem;font-weight:700;color:var(--text);
+  margin-bottom:3px;
+}
+.rest-meta-row{
+  display:flex;align-items:center;gap:10px;
+  font-size:0.78rem;color:var(--text2);margin-bottom:8px;
+}
+.rest-rating{
+  display:flex;align-items:center;gap:3px;
+  background:#1B9E6E;color:#fff;
+  padding:2px 8px;border-radius:6px;
+  font-size:0.72rem;font-weight:700;
+}
+.dot-sep{width:3px;height:3px;border-radius:50%;background:var(--border)}
+.rest-tags{display:flex;gap:6px;flex-wrap:wrap}
+.rest-tag{
+  font-size:0.68rem;color:var(--muted);
+  background:var(--warm);border-radius:6px;
+  padding:3px 8px;
+}
+.rest-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid var(--border);
+  padding:10px 16px;
+}
+.rest-del-info{display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--text2)}
+.del-icon{font-size:0.9rem}
+.rest-min-order{font-size:0.72rem;color:var(--muted)}
+
+/* Bottom nav */
+.bottom-nav{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(255,252,248,0.95);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:10px 10px 24px;
+  display:flex;justify-content:space-around;align-items:center;
+  z-index:50;flex-shrink:0;
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;padding:5px 14px;border-radius:12px;
+  transition:background .2s;
+}
+.nav-item.active{background:rgba(232,33,10,0.08)}
+.nav-icon{font-size:1.3rem;line-height:1;transition:filter .2s}
+.nav-item.active .nav-icon{filter:drop-shadow(0 0 3px rgba(232,33,10,0.5))}
+.nav-label{
+  font-size:0.6rem;font-weight:500;
+  color:var(--muted);letter-spacing:.03em;
+}
+.nav-item.active .nav-label{color:var(--red);font-weight:700}
+.nav-cart-wrap{position:relative}
+.cart-badge{
+  position:absolute;top:-4px;right:-4px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--red);color:#fff;
+  font-size:8px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--cream);
+}
+
+/* ════════════════════════════════════════
+   SCREEN 3 — FOOD ITEM PAGE
+════════════════════════════════════════ */
+.item-screen{background:var(--surface)}
+
+.item-hero{
+  position:relative;
+  height:280px;flex-shrink:0;
+}
+.item-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.item-hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(255,248,240,1) 0%,rgba(255,248,240,0.2) 40%,transparent 70%);
+}
+.item-hero-top{
+  position:absolute;top:0;left:0;right:0;
+  padding:18px 20px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.item-back-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,0.9);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,0.12);
+}
+.item-share-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,0.9);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.9rem;cursor:pointer;
+}
+.item-veg-badge{
+  position:absolute;bottom:16px;right:16px;
+  background:rgba(255,255,255,0.95);
+  border:2px solid var(--green);
+  border-radius:6px;padding:3px 8px;
+  display:flex;align-items:center;gap:4px;
+  font-size:0.68rem;font-weight:700;color:var(--green);
+}
+.veg-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+
+.item-body{padding:0 20px 120px}
+.item-name{
+  font-family:'Fraunces',serif;
+  font-size:1.7rem;font-weight:900;
+  color:var(--text);letter-spacing:-0.5px;
+  margin-bottom:4px;line-height:1.15;
+}
+.item-rest-name{
+  font-size:0.8rem;color:var(--red);font-weight:600;
+  display:flex;align-items:center;gap:4px;margin-bottom:12px;
+}
+.item-stats-row{
+  display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;
+}
+.item-stat{
+  display:flex;align-items:center;gap:5px;
+  background:var(--white);border:1px solid var(--border);
+  border-radius:10px;padding:7px 12px;
+  font-size:0.78rem;font-weight:600;color:var(--text2);
+}
+.item-stat-icon{font-size:0.9rem}
+
+.item-desc{
+  font-size:0.85rem;color:var(--text2);line-height:1.65;
+  margin-bottom:20px;
+}
+
+/* Customise section */
+.customise-title{
+  font-family:'Fraunces',serif;
+  font-size:1rem;font-weight:700;color:var(--text);
+  margin-bottom:12px;
+}
+.option-group{margin-bottom:16px}
+.option-group-name{
+  font-size:0.78rem;font-weight:700;color:var(--text2);
+  margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;
+}
+.option-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;
+  background:var(--white);border:1px solid var(--border);
+  border-radius:12px;margin-bottom:6px;cursor:pointer;
+  transition:border-color .2s;
+}
+.option-row:hover{border-color:var(--red)}
+.option-row.selected{border-color:var(--red);background:rgba(232,33,10,0.02)}
+.option-left{display:flex;align-items:center;gap:10px}
+.option-radio{
+  width:20px;height:20px;border-radius:50%;
+  border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:border-color .2s;
+}
+.option-row.selected .option-radio{
+  border-color:var(--red);background:var(--red);
+}
+.option-radio-inner{
+  width:8px;height:8px;border-radius:50%;
+  background:#fff;opacity:0;
+  transition:opacity .2s;
+}
+.option-row.selected .option-radio-inner{opacity:1}
+.option-name{font-size:0.85rem;font-weight:500;color:var(--text)}
+.option-price{font-size:0.82rem;font-weight:700;color:var(--text2)}
+
+/* Add to cart sticky bar */
+.item-sticky-bar{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(255,252,248,0.97);backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  padding:14px 20px 30px;
+  display:flex;gap:12px;align-items:center;
+  z-index:50;
+}
+.qty-control{
+  display:flex;align-items:center;gap:0;
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:12px;overflow:hidden;
+}
+.qty-btn{
+  width:38px;height:44px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;font-weight:700;color:var(--red);cursor:pointer;
+  transition:background .15s;
+  border:none;background:none;
+  font-family:'Satoshi',sans-serif;
+}
+.qty-btn:hover{background:rgba(232,33,10,0.06)}
+.qty-num{
+  width:36px;text-align:center;
+  font-size:0.95rem;font-weight:700;color:var(--text);
+}
+.add-cart-btn{
+  flex:1;background:var(--red);
+  border:none;border-radius:14px;
+  padding:14px;color:#fff;
+  font-family:'Satoshi',sans-serif;
+  font-size:0.9rem;font-weight:700;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 6px 20px rgba(232,33,10,0.35);
+  transition:background .2s,transform .15s;
+}
+.add-cart-btn:hover{background:var(--red-dark);transform:translateY(-1px)}
+.add-cart-price{
+  background:rgba(255,255,255,0.2);
+  border-radius:8px;padding:3px 10px;
+  font-size:0.85rem;
+}
+
+/* ════════════════════════════════════════
+   SCREEN 4 — CART / CHECKOUT
+════════════════════════════════════════ */
+.cart-screen{background:var(--cream)}
+.cart-header{
+  padding:0 20px 18px;
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.cart-header .sbar{color:var(--text)}
+.cart-header-row{
+  display:flex;align-items:center;gap:12px;
+}
+.cart-back{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--warm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.9rem;cursor:pointer;
+}
+.cart-title{
+  font-family:'Fraunces',serif;
+  font-size:1.2rem;font-weight:800;color:var(--text);
+  letter-spacing:-0.3px;
+}
+.cart-sub-rest{
+  font-size:0.75rem;color:var(--muted);margin-left:auto;
+  display:flex;align-items:center;gap:4px;
+}
+
+.delivery-banner{
+  margin:14px 18px;
+  background:linear-gradient(135deg,#1B9E6E 0%,#15875C 100%);
+  border-radius:14px;padding:12px 16px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 4px 16px rgba(27,158,110,0.25);
+}
+.del-banner-icon{font-size:1.6rem}
+.del-banner-text{}
+.del-banner-head{font-size:0.85rem;font-weight:700;color:#fff}
+.del-banner-sub{font-size:0.72rem;color:rgba(255,255,255,0.75);margin-top:1px}
+
+/* Cart items */
+.cart-section{
+  margin:0 18px 14px;
+  background:var(--white);
+  border-radius:16px;
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+.cart-section-hdr{
+  padding:14px 16px 10px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.cart-section-icon{font-size:1rem}
+.cart-section-title{
+  font-family:'Fraunces',serif;
+  font-size:0.9rem;font-weight:700;color:var(--text);
+}
+.cart-item{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 16px;
+  border-bottom:1px solid rgba(237,217,197,0.4);
+}
+.cart-item:last-child{border-bottom:none}
+.cart-item-veg{
+  width:14px;height:14px;border-radius:2px;
+  border:1.5px solid var(--green);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.cart-item-veg-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--green);
+}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:2px}
+.cart-item-price{font-size:0.78rem;color:var(--muted)}
+.cart-item-ctrl{
+  display:flex;align-items:center;gap:0;
+  background:var(--cream);border:1.5px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.ci-btn{
+  width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;font-weight:700;color:var(--red);cursor:pointer;
+  border:none;background:none;font-family:'Satoshi',sans-serif;
+  transition:background .15s;
+}
+.ci-btn:hover{background:rgba(232,33,10,0.08)}
+.ci-num{
+  width:26px;text-align:center;
+  font-size:0.82rem;font-weight:700;color:var(--text);
+}
+
+/* Add more */
+.add-more-btn{
+  margin:0 18px 14px;
+  border:1.5px dashed var(--border);
+  border-radius:14px;
+  padding:13px 16px;
+  display:flex;align-items:center;gap:10px;
+  font-size:0.82rem;font-weight:600;color:var(--red);
+  cursor:pointer;background:transparent;
+  transition:border-color .2s;
+  width:calc(100% - 36px);
+}
+.add-more-btn:hover{border-color:var(--red)}
+
+/* Bill details */
+.bill-section{
+  margin:0 18px 14px;
+  background:var(--white);border-radius:16px;
+  border:1px solid var(--border);overflow:hidden;
+}
+.bill-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 16px;
+  border-bottom:1px solid rgba(237,217,197,0.5);
+  font-size:0.82rem;
+}
+.bill-row:last-child{border-bottom:none}
+.bill-label{color:var(--text2)}
+.bill-value{font-weight:600;color:var(--text)}
+.bill-row.total{background:rgba(232,33,10,0.03)}
+.bill-row.total .bill-label{font-weight:700;color:var(--text);font-size:0.88rem}
+.bill-row.total .bill-value{color:var(--red);font-size:0.95rem}
+.bill-discount{color:var(--green)!important}
+
+/* Tip section */
+.tip-section{
+  margin:0 18px 14px;
+  background:var(--white);border-radius:16px;
+  border:1px solid var(--border);padding:14px 16px;
+}
+.tip-title{font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.tip-sub{font-size:0.72rem;color:var(--muted);margin-bottom:12px}
+.tip-options{display:flex;gap:8px}
+.tip-btn{
+  flex:1;padding:8px 4px;
+  border:1.5px solid var(--border);border-radius:10px;
+  font-size:0.78rem;font-weight:600;color:var(--text2);
+  text-align:center;cursor:pointer;
+  background:none;font-family:'Satoshi',sans-serif;
+  transition:all .2s;
+}
+.tip-btn.active{
+  border-color:var(--red);background:rgba(232,33,10,0.06);color:var(--red);
+}
+
+/* Checkout bottom */
+.checkout-bar{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(255,252,248,0.97);backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  padding:14px 18px 30px;
+  z-index:50;
+}
+.checkout-address{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;
+  background:var(--warm);border-radius:12px;
+  margin-bottom:12px;cursor:pointer;
+  border:1px solid var(--border);
+}
+.addr-icon{font-size:1rem}
+.addr-text{flex:1}
+.addr-label{font-size:0.72rem;color:var(--muted);font-weight:500}
+.addr-value{font-size:0.82rem;color:var(--text);font-weight:600;margin-top:1px}
+.addr-change{font-size:0.72rem;color:var(--red);font-weight:700}
+
+.checkout-btn{
+  width:100%;background:var(--red);
+  border:none;border-radius:16px;padding:15px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;
+  box-shadow:0 6px 22px rgba(232,33,10,0.35);
+  transition:background .2s,transform .15s;
+}
+.checkout-btn:hover{background:var(--red-dark);transform:translateY(-1px)}
+.checkout-btn-left{
+  font-family:'Satoshi',sans-serif;
+  font-size:0.85rem;font-weight:700;color:#fff;
+  display:flex;align-items:center;gap:8px;
+}
+.checkout-items-badge{
+  background:rgba(255,255,255,0.2);border-radius:6px;
+  padding:2px 8px;font-size:0.75rem;
+}
+.checkout-btn-total{
+  font-family:'Fraunces',serif;
+  font-size:1rem;font-weight:800;color:#fff;
+}
+
+/* ─── NAV SCREENS ─── */
+.screens-container{
+  flex:1;overflow:hidden;
+  position:relative;display:flex;flex-direction:column;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.screen.active > *{animation:fadeUp .4s ease both}
+.screen.active > *:nth-child(2){animation-delay:.05s}
+.screen.active > *:nth-child(3){animation-delay:.1s}
+.screen.active > *:nth-child(4){animation-delay:.15s}
+
+/* Toast notification */
+.toast{
+  position:absolute;
+  bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--text);color:#fff;
+  padding:10px 20px;border-radius:100px;
+  font-size:0.8rem;font-weight:600;white-space:nowrap;
+  opacity:0;pointer-events:none;
+  transition:all .3s ease;
+  z-index:200;
+  box-shadow:0 4px 20px rgba(0,0,0,0.25);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Screen nav tabs */
+.screen-tabs{
+  display:flex;gap:8px;justify-content:center;
+  flex-wrap:wrap;
+}
+.screen-tab-btn{
+  padding:7px 16px;border-radius:100px;
+  font-size:0.72rem;font-weight:600;letter-spacing:.04em;
+  border:1.5px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.05);
+  color:rgba(255,255,255,0.5);
+  cursor:pointer;transition:all .2s;
+  font-family:'Satoshi',sans-serif;
+}
+.screen-tab-btn.active{
+  background:var(--red);border-color:var(--red);
+  color:#fff;
+  box-shadow:0 4px 16px rgba(232,33,10,0.4);
+}
+.screen-tab-btn:hover:not(.active){
+  background:rgba(255,255,255,0.1);
+  color:rgba(255,255,255,0.8);
+}
+
+/* Promo badge pulse */
+@keyframes badge-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(232,33,10,0.4)}
+  50%{box-shadow:0 0 0 6px rgba(232,33,10,0)}
+}
+.cart-badge{animation:badge-pulse 2s ease infinite}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="screen-tabs" id="screenTabs">
+    <button class="screen-tab-btn active" onclick="showScreen(0)">① Login</button>
+    <button class="screen-tab-btn" onclick="showScreen(1)">② Restaurants</button>
+    <button class="screen-tab-btn" onclick="showScreen(2)">③ Food Item</button>
+    <button class="screen-tab-btn" onclick="showScreen(3)">④ Cart</button>
+  </div>
+
+  <!-- ══ PHONE ══ -->
+  <div class="phone">
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ══════════ SCREEN 1: LOGIN ══════════ -->
+    <div class="screen login-screen active" id="s0">
+      <!-- Hero -->
+      <div class="login-hero">
+        <div class="login-hero-art">
+          <div class="hero-circle hc1"></div>
+          <div class="hero-circle hc2"></div>
+          <div class="hero-circle hc3"></div>
+          <div class="hero-food-emoji fe1">🍕</div>
+          <div class="hero-food-emoji fe2">🍜</div>
+          <div class="hero-food-emoji fe3">🍔</div>
+        </div>
+        <div class="login-brand">
+          <div class="login-logo">ZESTO</div>
+          <div class="login-tagline">Delicious delivered in minutes</div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="login-body">
+        <div class="login-title">Welcome back 👋</div>
+        <div class="auth-tabs">
+          <div class="auth-tab active" onclick="setAuthTab(this,'login')">Login</div>
+          <div class="auth-tab" onclick="setAuthTab(this,'signup')">Sign Up</div>
+        </div>
+
+        <div class="input-wrap">
+          <span class="input-icon">📧</span>
+          <input class="zesto-input" type="email" placeholder="Email address"/>
+        </div>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input class="zesto-input" type="password" placeholder="Password"/>
+        </div>
+        <div style="text-align:right;margin-top:-6px">
+          <span style="font-size:.76rem;color:var(--red);font-weight:600;cursor:pointer">Forgot password?</span>
+        </div>
+
+        <button class="btn-red" onclick="handleLogin()">Continue →</button>
+
+        <div class="divider-row">
+          <div class="divider-line"></div>
+          <span class="divider-txt">or sign in with</span>
+          <div class="divider-line"></div>
+        </div>
+
+        <div class="social-row">
+          <div class="social-btn"><span class="s-icon">🌐</span> Google</div>
+          <div class="social-btn"><span class="s-icon">📱</span> Phone</div>
+        </div>
+
+        <div class="login-footer">
+          New to Zesto? <span onclick="showScreen(1)">Create account</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ SCREEN 2: RESTAURANT LISTING ══════════ -->
+    <div class="screen listing-screen" id="s1">
+      <!-- Red header -->
+      <div class="listing-header">
+        <div class="sbar">
+          <span class="sbar-time" style="color:#fff">9:41</span>
+          <div class="sbar-icons" style="color:#fff"><span>▪▪▪</span><span>◈</span><span>⚡</span></div>
+        </div>
+        <div class="loc-row">
+          <span class="loc-pin">📍</span>
+          <div class="loc-text">
+            <div class="loc-main">Koramangala, Bengaluru <span class="loc-chevron">▾</span></div>
+            <div class="loc-sub">560034 · 26°C ☀️</div>
+          </div>
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;color:#fff">🔔</div>
+        </div>
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <span class="search-placeholder">Search for restaurants, dishes…</span>
+          <div class="search-filter">Filter</div>
+        </div>
+      </div>
+
+      <div class="screen-scroll">
+        <!-- Category chips -->
+        <div class="cats-row">
+          <div class="cat-chip active" onclick="setCat(this)">
+            <div class="cat-icon-wrap">🍽️</div>
+            <span class="cat-name">All</span>
+          </div>
+          <div class="cat-chip" onclick="setCat(this)">
+            <div class="cat-icon-wrap">🍕</div>
+            <span class="cat-name">Pizza</span>
+          </div>
+          <div class="cat-chip" onclick="setCat(this)">
+            <div class="cat-icon-wrap">🍔</div>
+            <span class="cat-name">Burgers</span>
+          </div>
+          <div class="cat-chip" onclick="setCat(this)">
+            <div class="cat-icon-wrap">🍜</div>
+            <span class="cat-name">Noodles</span>
+          </div>
+          <div class="cat-chip" onclick="setCat(this)">
+            <div class="cat-icon-wrap">🥗</div>
+            <span class="cat-name">Healthy</span>
+          </div>
+          <div class="cat-chip" onclick="setCat(this)">
+            <div class="cat-icon-wrap">🍰</div>
+            <span class="cat-name">Desserts</span>
+          </div>
+        </div>
+
+        <!-- Featured -->
+        <div class="section-hdr">
+          <div class="section-title">🔥 Trending Now</div>
+          <div class="see-all">See all</div>
+        </div>
+        <div class="featured-scroll">
+          <div class="featured-card">
+            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=80" alt="pizza"/>
+            <div class="featured-card-overlay"></div>
+            <div class="featured-card-info">
+              <div class="fc-name">Smoky BBQ Pizza</div>
+              <div class="fc-tag">30% OFF</div>
+            </div>
+          </div>
+          <div class="featured-card">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=80" alt="burger"/>
+            <div class="featured-card-overlay"></div>
+            <div class="featured-card-info">
+              <div class="fc-name">Double Smash Burger</div>
+              <div class="fc-tag">FREE DELIVERY</div>
+            </div>
+          </div>
+          <div class="featured-card">
+            <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?w=400&q=80" alt="cake"/>
+            <div class="featured-card-overlay"></div>
+            <div class="featured-card-info">
+              <div class="fc-name">Chocolate Lava Cake</div>
+              <div class="fc-tag">NEW</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Restaurant list -->
+        <div class="section-hdr">
+          <div class="section-title">🏪 Restaurants Near You</div>
+          <div class="see-all">Filter</div>
+        </div>
+        <div class="rest-list">
+
+          <div class="rest-card" onclick="showScreen(2)">
+            <div class="rest-card-img-wrap">
+              <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80" alt="pizza place" class="rest-card-img"/>
+              <div class="rest-offer-badge">60% OFF up to ₹120</div>
+              <div class="rest-promo-badge">PRO</div>
+            </div>
+            <div class="rest-card-body">
+              <div class="rest-name">Pizza Republic</div>
+              <div class="rest-meta-row">
+                <div class="rest-rating">⭐ 4.5</div>
+                <span class="dot-sep"></span>
+                <span>28–35 mins</span>
+                <span class="dot-sep"></span>
+                <span>₹200 for two</span>
+              </div>
+              <div class="rest-tags">
+                <span class="rest-tag">Pizzas</span>
+                <span class="rest-tag">Pastas</span>
+                <span class="rest-tag">Italian</span>
+              </div>
+            </div>
+            <div class="rest-footer">
+              <div class="rest-del-info">
+                <span class="del-icon">🛵</span>
+                <span>Free delivery above ₹199</span>
+              </div>
+              <div class="rest-min-order">Min ₹99</div>
+            </div>
+          </div>
+
+          <div class="rest-card" onclick="showScreen(2)">
+            <div class="rest-card-img-wrap">
+              <img src="https://images.unsplash.com/photo-1550317138-10000687a72b?w=500&q=80" alt="burger" class="rest-card-img"/>
+              <div class="rest-offer-badge">₹50 OFF</div>
+            </div>
+            <div class="rest-card-body">
+              <div class="rest-name">Burger Barn</div>
+              <div class="rest-meta-row">
+                <div class="rest-rating">⭐ 4.3</div>
+                <span class="dot-sep"></span>
+                <span>20–30 mins</span>
+                <span class="dot-sep"></span>
+                <span>₹300 for two</span>
+              </div>
+              <div class="rest-tags">
+                <span class="rest-tag">Burgers</span>
+                <span class="rest-tag">American</span>
+                <span class="rest-tag">Fast Food</span>
+              </div>
+            </div>
+            <div class="rest-footer">
+              <div class="rest-del-info">
+                <span class="del-icon">🛵</span>
+                <span>₹29 delivery charge</span>
+              </div>
+              <div class="rest-min-order">Min ₹149</div>
+            </div>
+          </div>
+
+          <div class="rest-card" onclick="showScreen(2)">
+            <div class="rest-card-img-wrap">
+              <img src="https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=500&q=80" alt="ramen" class="rest-card-img"/>
+              <div class="rest-offer-badge">20% OFF</div>
+              <div class="rest-promo-badge">GOLD</div>
+            </div>
+            <div class="rest-card-body">
+              <div class="rest-name">Ramen House Tokyo</div>
+              <div class="rest-meta-row">
+                <div class="rest-rating">⭐ 4.7</div>
+                <span class="dot-sep"></span>
+                <span>35–45 mins</span>
+                <span class="dot-sep"></span>
+                <span>₹350 for two</span>
+              </div>
+              <div class="rest-tags">
+                <span class="rest-tag">Ramen</span>
+                <span class="rest-tag">Japanese</span>
+                <span class="rest-tag">Noodles</span>
+              </div>
+            </div>
+            <div class="rest-footer">
+              <div class="rest-del-info">
+                <span class="del-icon">🛵</span>
+                <span>Free delivery above ₹299</span>
+              </div>
+              <div class="rest-min-order">Min ₹199</div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /screen-scroll -->
+
+      <!-- Bottom Nav -->
+      <div class="bottom-nav">
+        <div class="nav-item active">
+          <div class="nav-icon">🏠</div>
+          <div class="nav-label">Home</div>
+        </div>
+        <div class="nav-item">
+          <div class="nav-icon">🔍</div>
+          <div class="nav-label">Search</div>
+        </div>
+        <div class="nav-item" onclick="showScreen(3)">
+          <div class="nav-cart-wrap">
+            <div class="nav-icon">🛒</div>
+            <div class="cart-badge">2</div>
+          </div>
+          <div class="nav-label">Cart</div>
+        </div>
+        <div class="nav-item">
+          <div class="nav-icon">📦</div>
+          <div class="nav-label">Orders</div>
+        </div>
+        <div class="nav-item">
+          <div class="nav-icon">👤</div>
+          <div class="nav-label">Profile</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ SCREEN 3: FOOD ITEM ══════════ -->
+    <div class="screen item-screen" id="s2">
+      <div class="item-hero">
+        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80" alt="pizza"/>
+        <div class="item-hero-overlay"></div>
+        <div class="item-hero-top">
+          <div class="item-back-btn" onclick="showScreen(1)">←</div>
+          <div class="item-share-btn">↗</div>
+        </div>
+        <div class="item-veg-badge">
+          <div class="veg-dot"></div>
+          VEG
+        </div>
+      </div>
+
+      <div class="screen-scroll">
+        <div class="item-body">
+          <div class="item-name">Smoky BBQ Margherita</div>
+          <div class="item-rest-name">🏪 Pizza Republic</div>
+
+          <div class="item-stats-row">
+            <div class="item-stat"><span class="item-stat-icon">⭐</span> 4.6 (2.1k)</div>
+            <div class="item-stat"><span class="item-stat-icon">🔥</span> 620 kcal</div>
+            <div class="item-stat"><span class="item-stat-icon">⏱️</span> 25–35 min</div>
+          </div>
+
+          <div class="item-desc">
+            A classic margherita elevated with smoky chipotle sauce, fresh mozzarella di bufala, hand-stretched dough slow-baked in our stone oven, and finished with basil chiffonade and a drizzle of garlic-infused olive oil.
+          </div>
+
+          <div class="customise-title">Customise your order ✏️</div>
+
+          <div class="option-group">
+            <div class="option-group-name">Choose Size</div>
+            <div class="option-row" onclick="selectOption(this)">
+              <div class="option-left">
+                <div class="option-radio"><div class="option-radio-inner"></div></div>
+                <div class="option-name">Regular (8 inch)</div>
+              </div>
+              <div class="option-price">₹249</div>
+            </div>
+            <div class="option-row selected" onclick="selectOption(this)">
+              <div class="option-left">
+                <div class="option-radio"><div class="option-radio-inner"></div></div>
+                <div class="option-name">Medium (10 inch)</div>
+              </div>
+              <div class="option-price">₹329</div>
+            </div>
+            <div class="option-row" onclick="selectOption(this)">
+              <div class="option-left">
+                <div class="option-radio"><div class="option-radio-inner"></div></div>
+                <div class="option-name">Large (12 inch)</div>
+              </div>
+              <div class="option-price">₹429</div>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-group-name">Extra Toppings</div>
+            <div class="option-row" onclick="selectOption(this)">
+              <div class="option-left">
+                <div class="option-radio"><div class="option-radio-inner"></div></div>
+                <div class="option-name">Extra Cheese</div>
+              </div>
+              <div class="option-price">+₹49</div>
+            </div>
+            <div class="option-row" onclick="selectOption(this)">
+              <div class="option-left">
+                <div class="option-radio"><div class="option-radio-inner"></div></div>
+                <div class="option-name">Jalapeños</div>
+              </div>
+              <div class="option-price">+₹29</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky add to cart -->
+      <div class="item-sticky-bar">
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <div class="qty-num" id="qtyNum">1</div>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+        <button class="add-cart-btn" onclick="addToCart()">
+          <span>Add to Cart</span>
+          <div class="add-cart-price" id="cartPrice">₹329</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════ SCREEN 4: CART / CHECKOUT ══════════ -->
+    <div class="screen cart-screen" id="s3">
+      <div class="cart-header">
+        <div class="sbar" style="color:var(--text)">
+          <span class="sbar-time">9:41</span>
+          <div class="sbar-icons"><span>▪▪▪</span><span>◈</span><span>⚡</span></div>
+        </div>
+        <div class="cart-header-row">
+          <div class="cart-back" onclick="showScreen(1)">←</div>
+          <div class="cart-title">Your Cart</div>
+          <div class="cart-sub-rest">🏪 Pizza Republic</div>
+        </div>
+      </div>
+
+      <div class="screen-scroll">
+
+        <!-- Delivery eta banner -->
+        <div class="delivery-banner">
+          <div class="del-banner-icon">🛵</div>
+          <div class="del-banner-text">
+            <div class="del-banner-head">Delivery in 28–35 minutes</div>
+            <div class="del-banner-sub">Arriving at Koramangala by 8:12 PM</div>
+          </div>
+          <div style="font-size:1.4rem">→</div>
+        </div>
+
+        <!-- Cart items -->
+        <div class="cart-section">
+          <div class="cart-section-hdr">
+            <span class="cart-section-icon">🍕</span>
+            <span class="cart-section-title">Pizza Republic</span>
+          </div>
+
+          <div class="cart-item">
+            <div class="cart-item-veg"><div class="cart-item-veg-dot"></div></div>
+            <div class="cart-item-info">
+              <div class="cart-item-name">Smoky BBQ Margherita (M)</div>
+              <div class="cart-item-price">₹329 each</div>
+            </div>
+            <div class="cart-item-ctrl">
+              <button class="ci-btn" onclick="changeCartItem(this,-1)">−</button>
+              <div class="ci-num">1</div>
+              <button class="ci-btn" onclick="changeCartItem(this,1)">+</button>
+            </div>
+          </div>
+
+          <div class="cart-item">
+            <div class="cart-item-veg"><div class="cart-item-veg-dot"></div></div>
+            <div class="cart-item-info">
+              <div class="cart-item-name">Garlic Bread Sticks</div>
+              <div class="cart-item-price">₹149 each</div>
+            </div>
+            <div class="cart-item-ctrl">
+              <button class="ci-btn" onclick="changeCartItem(this,-1)">−</button>
+              <div class="ci-num">1</div>
+              <button class="ci-btn" onclick="changeCartItem(this,1)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add more -->
+        <button class="add-more-btn" onclick="showScreen(1)">
+          <span style="font-size:1.1rem">+</span>
+          Add more items
+        </button>
+
+        <!-- Tip -->
+        <div class="tip-section">
+          <div class="tip-title">🙏 Tip your delivery partner</div>
+          <div class="tip-sub">100% of the tip goes directly to them</div>
+          <div class="tip-options">
+            <button class="tip-btn" onclick="setTip(this)">₹10</button>
+            <button class="tip-btn active" onclick="setTip(this)">₹20</button>
+            <button class="tip-btn" onclick="setTip(this)">₹30</button>
+            <button class="tip-btn" onclick="setTip(this)">Custom</button>
+          </div>
+        </div>
+
+        <!-- Bill details -->
+        <div class="section-hdr" style="padding:10px 18px 6px">
+          <div class="section-title">Bill Details</div>
+        </div>
+        <div class="bill-section">
+          <div class="bill-row">
+            <span class="bill-label">Item Total</span>
+            <span class="bill-value">₹478</span>
+          </div>
+          <div class="bill-row">
+            <span class="bill-label">Delivery Fee</span>
+            <span class="bill-value">₹29</span>
+          </div>
+          <div class="bill-row">
+            <span class="bill-label">Platform Fee</span>
+            <span class="bill-value">₹5</span>
+          </div>
+          <div class="bill-row">
+            <span class="bill-label">GST & Charges</span>
+            <span class="bill-value">₹24</span>
+          </div>
+          <div class="bill-row">
+            <span class="bill-label">Delivery Tip</span>
+            <span class="bill-value">₹20</span>
+          </div>
+          <div class="bill-row">
+            <span class="bill-label bill-discount">🎉 Promo Code (ZESTO50)</span>
+            <span class="bill-value bill-discount">− ₹50</span>
+          </div>
+          <div class="bill-row total">
+            <span class="bill-label">To Pay</span>
+            <span class="bill-value">₹506</span>
+          </div>
+        </div>
+
+        <div style="height:130px"></div>
+      </div>
+
+      <!-- Checkout bar -->
+      <div class="checkout-bar">
+        <div class="checkout-address">
+          <span class="addr-icon">🏠</span>
+          <div class="addr-text">
+            <div class="addr-label">Deliver to Home</div>
+            <div class="addr-value">12, 3rd Cross, Koramangala 5th Block…</div>
+          </div>
+          <div class="addr-change">Change</div>
+        </div>
+        <button class="checkout-btn" onclick="showToast('🎉 Order placed successfully!')">
+          <div class="checkout-btn-left">
+            <div class="checkout-items-badge">2 items</div>
+            Place Order
+          </div>
+          <div class="checkout-btn-total">₹506</div>
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /phone -->
+</div><!-- /stage -->
+
+<script>
+// ── Screen navigation
+const screens = document.querySelectorAll('.screen');
+const tabs = document.querySelectorAll('.screen-tab-btn');
+
+function showScreen(i) {
+  screens.forEach((s,idx) => {
+    s.classList.toggle('active', idx === i);
+  });
+  tabs.forEach((t,idx) => {
+    t.classList.toggle('active', idx === i);
+  });
+}
+
+// ── Auth tabs
+function setAuthTab(el, type) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── Category chips
+function setCat(el) {
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── Login handler
+function handleLogin() {
+  showToast('✅ Logged in successfully!');
+  setTimeout(() => showScreen(1), 900);
+}
+
+// ── Quantity control
+let qty = 1;
+const prices = [329];
+function changeQty(delta) {
+  qty = Math.max(1, Math.min(qty + delta, 9));
+  document.getElementById('qtyNum').textContent = qty;
+  document.getElementById('cartPrice').textContent = '₹' + (329 * qty);
+}
+
+// ── Add to cart
+function addToCart() {
+  showToast('🛒 Added to cart!');
+  setTimeout(() => showScreen(3), 700);
+}
+
+// ── Option select (food item page)
+function selectOption(row) {
+  const group = row.parentElement;
+  group.querySelectorAll('.option-row').forEach(r => r.classList.remove('selected'));
+  row.classList.add('selected');
+}
+
+// ── Cart item qty
+function changeCartItem(btn, delta) {
+  const ctrl = btn.parentElement;
+  const numEl = ctrl.querySelector('.ci-num');
+  let n = parseInt(numEl.textContent) + delta;
+  n = Math.max(0, Math.min(n, 9));
+  numEl.textContent = n;
+  if (n === 0) {
+    btn.closest('.cart-item').style.opacity = '0.4';
+  } else {
+    btn.closest('.cart-item').style.opacity = '1';
+  }
+}
+
+// ── Tip buttons
+function setTip(btn) {
+  document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── Toast
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
